@@ -12,7 +12,6 @@ import com.g4vrk.menuAddon.config.ItemConfiguration;
 import com.g4vrk.menuAddon.config.SelectedTargetConfiguration;
 import com.g4vrk.menuAddon.config.TargetSelectorConfiguration;
 import com.g4vrk.menuAddon.sponge.action.SpongePlayerAction;
-import com.g4vrk.menuAddon.sponge.menu.SpongeMenuRenderer;
 import com.g4vrk.menuAddon.text.MenuTextRenderer;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.api.entity.living.player.server.ServerPlayer;
