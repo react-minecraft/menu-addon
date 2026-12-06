@@ -146,7 +146,7 @@ subprojects {
             val props = mapOf(
                 "version" to version,
                 "description" to description,
-                "name" to rootProject.name
+                "name" to "menu-addon"
             )
             inputs.properties(props)
             filesMatching("react-addon.yml") {
