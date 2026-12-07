@@ -2,6 +2,7 @@ package com.g4vrk.menuAddon;
 
 import org.bukkit.entity.Player;
 import com.g4vrk.functionalActions.parser.ActionParser;
+import com.g4vrk.menuAddon.api.MenuAPI;
 import com.g4vrk.menuAddon.command.MenuCommand;
 import com.g4vrk.menuAddon.config.AddonConfig;
 import com.g4vrk.menuAddon.config.SelectedTargetConfiguration;
@@ -9,6 +10,7 @@ import com.g4vrk.menuAddon.config.TargetSelectorConfiguration;
 import com.g4vrk.menuAddon.listener.HistoryEntryAddedListener;
 import com.g4vrk.menuAddon.listener.MenuListener;
 import com.g4vrk.menuAddon.menu.MenuManager;
+import com.g4vrk.menuAddon.menu.custom.CustomMenuService;
 import com.g4vrk.react.api.addon.JavaAddon;
 import com.g4vrk.react.api.config.ConfigFile;
 import com.g4vrk.react.api.extension.environment.AddonEnvironment;
@@ -60,6 +62,15 @@ public final class ReactMenuAddon extends JavaAddon {
                 configuration.settings(),
                 configuration.targetSelector(),
                 configuration.selectedTarget()
+        );
+
+        environment.services().register(
+                MenuAPI.class,
+                new CustomMenuService(
+                        this.menuManager,
+                        environment.scheduler().<Player>mapEntity(environment.platform()::adaptPlayer),
+                        logger()
+                )
         );
 
         environment.listeners().register(new MenuListener(environment.scheduler().<Player>mapEntity(environment.platform()::adaptPlayer), this.menuManager));

@@ -1,5 +1,6 @@
 package com.g4vrk.menuAddon.menu;
 
+import com.g4vrk.menuAddon.menu.custom.CustomMenuView;
 import com.g4vrk.schedula.task.Task;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -18,6 +19,7 @@ public final class MenuHolder implements InventoryHolder {
 
     private final MenuType type;
     private final UUID targetId;
+    private final @Nullable CustomMenuView custom;
     private final Map<Integer, ClickHandler> clickHandlers = new HashMap<>();
     private final List<Runnable> timeUpdates = new ArrayList<>();
 
@@ -33,10 +35,23 @@ public final class MenuHolder implements InventoryHolder {
             final @Nullable UUID targetId
     ) {
 
+        this(type, page, totalPages, targetId, null);
+
+    }
+
+    public MenuHolder(
+            final @NotNull MenuType type,
+            final int page,
+            final int totalPages,
+            final @Nullable UUID targetId,
+            final @Nullable CustomMenuView custom
+    ) {
+
         this.type = type;
         this.page = page;
         this.totalPages = totalPages;
         this.targetId = targetId;
+        this.custom = custom;
 
     }
 
@@ -141,6 +156,12 @@ public final class MenuHolder implements InventoryHolder {
     public @Nullable UUID targetId() {
 
         return this.targetId;
+
+    }
+
+    public @Nullable CustomMenuView custom() {
+
+        return this.custom;
 
     }
 

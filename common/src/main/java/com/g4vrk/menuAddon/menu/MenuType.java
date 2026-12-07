@@ -5,5 +5,6 @@ package com.g4vrk.menuAddon.menu;
  */
 public enum MenuType {
     TARGET_SELECTOR,
-    SELECTED_TARGET
+    SELECTED_TARGET,
+    CUSTOM
 }

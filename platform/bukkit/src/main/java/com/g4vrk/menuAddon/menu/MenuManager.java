@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiPredicate;
 
 /**
  * Coordinates Bukkit menu opening, template reloads, and live history refreshes.
@@ -234,6 +235,47 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
 
     }
 
+    /**
+     * Gives the text renderer of the loaded configuration for API menus.
+     *
+     * @return the current renderer
+     */
+    public @NotNull MenuTextRenderer renderer() {
+
+        return this.state.renderer();
+
+    }
+
+    /**
+     * Lists the players that have one of these menus open.
+     *
+     * @return the online viewers
+     */
+    public @NotNull List<Player> viewers() {
+
+        return this.sessions.openViewers();
+
+    }
+
+    /**
+     * Opens an API menu and tracks it like the built-in menus, so shutdown closes it too.
+     *
+     * @param viewer      the player
+     * @param holder      the attached holder of the menu
+     * @param inventory   the inventory of the holder
+     * @param refreshTick redraws the menu every second and returns {@code false} to stop
+     */
+    public void openCustom(
+            final @NotNull Player viewer,
+            final @NotNull MenuHolder holder,
+            final @NotNull Inventory inventory,
+            final @NotNull BiPredicate<Player, MenuHolder> refreshTick
+    ) {
+
+        this.sessions.openInventory(viewer, holder, inventory, refreshTick);
+
+    }
+
     public @NotNull CompletableFuture<Void> closeAll() {
 
         return this.sessions.closeAll();
@@ -294,7 +336,8 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
 
         final State state = this.state;
 
-        if (!(InventoryViewCompat.getTopInventory(viewer).getHolder() instanceof MenuHolder holder)) {
+        if (!(InventoryViewCompat.getTopInventory(viewer).getHolder() instanceof MenuHolder holder)
+                || holder.type() == MenuType.CUSTOM) {
             return;
         }
 
@@ -347,7 +390,8 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
 
         final State state = this.state;
 
-        if (!(InventoryViewCompat.getTopInventory(viewer).getHolder() instanceof MenuHolder holder)) {
+        if (!(InventoryViewCompat.getTopInventory(viewer).getHolder() instanceof MenuHolder holder)
+                || holder.type() == MenuType.CUSTOM) {
             return;
         }
 
