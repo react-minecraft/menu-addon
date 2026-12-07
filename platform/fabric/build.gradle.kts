@@ -3,6 +3,10 @@ plugins {
     id("java-library")
 }
 
+loom {
+    serverOnlyMinecraftJar()
+}
+
 val addonCommon by configurations.creating {
     isCanBeConsumed = false
 }

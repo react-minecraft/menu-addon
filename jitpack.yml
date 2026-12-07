@@ -1,0 +1,7 @@
+jdk:
+  - openjdk25
+before_install:
+  - chmod +x gradlew
+install:
+  # JitPack only publishes the library module (:common); platform modules (Fabric/Loom) are built in CI.
+  - ./gradlew :common:clean :common:publishToMavenLocal -x test -x compileTestJava --no-configuration-cache -Dorg.gradle.jvmargs=-Xmx1g
