@@ -21,6 +21,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.IllegalPluginAccessException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -96,12 +97,16 @@ public final class CustomMenuService implements MenuAPI {
         this.templates.remove(menuId);
         this.handlers.remove(menuId);
         for (final Player viewer : this.menus.viewers()) {
-            this.scheduler.scheduleEntity(viewer, () -> {
-                final MenuHolder holder = customHolder(viewer);
-                if (holder != null && holder.custom().menuId().equals(menuId)) {
-                    viewer.closeInventory();
-                }
-            }, TickSchedule.instant());
+            try {
+                this.scheduler.scheduleEntity(viewer, () -> {
+                    final MenuHolder holder = customHolder(viewer);
+                    if (holder != null && holder.custom().menuId().equals(menuId)) {
+                        viewer.closeInventory();
+                    }
+                }, TickSchedule.instant());
+            } catch (final IllegalPluginAccessException ignored) {
+                // The plugin is disabling (server stop): the server closes the inventories itself.
+            }
         }
 
     }
