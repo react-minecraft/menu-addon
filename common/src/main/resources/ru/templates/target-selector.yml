@@ -144,7 +144,7 @@ items:
 
       - 49
 
-    name: " <color:#14b8a6>✕ <color:#f0f0f0>Закрыть  "
+    name: " <color:#14b8a6>✖ <color:#f0f0f0>Закрыть  "
 
     lore:
 
