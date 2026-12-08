@@ -31,6 +31,9 @@ public final class HistoryEntryAddedListener {
     @Subscribe(priority = EventPriority.MONITOR)
     public void onInferenceResult(final @NotNull InferenceResultEvent event) {
 
+        if (!this.menuManager.hasOpenMenus()) {
+            return;
+        }
         final TrackedPlayer player = event.check().player();
         this.scheduler.schedule(() -> this.menuManager.refresh(player), TickSchedule.instant());
 

@@ -194,6 +194,12 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
 
     }
 
+    public boolean hasOpenMenus() {
+
+        return this.sessions.hasOpenMenus();
+
+    }
+
     public void refresh(
             final @NotNull TrackedPlayer changedTarget
     ) {

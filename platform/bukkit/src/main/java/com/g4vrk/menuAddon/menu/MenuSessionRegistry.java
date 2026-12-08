@@ -28,6 +28,7 @@ public final class MenuSessionRegistry {
     private final Map<UUID, MenuHolder> openMenus = new HashMap<>();
     private final Map<UUID, CompletableFuture<Void>> pendingClose = new HashMap<>();
     private final Set<UUID> closingViewers = new HashSet<>();
+    private volatile boolean hasOpen;
     private boolean stopping;
     private long closeGeneration;
 
@@ -36,6 +37,12 @@ public final class MenuSessionRegistry {
     ) {
 
         this.scheduler = scheduler;
+
+    }
+
+    public boolean hasOpenMenus() {
+
+        return this.hasOpen;
 
     }
 
@@ -74,6 +81,7 @@ public final class MenuSessionRegistry {
             viewer.openInventory(inventory);
             if (InventoryViewCompat.getTopInventory(viewer) == inventory) {
                 this.openMenus.put(viewer.getUniqueId(), holder);
+                this.hasOpen = true;
                 this.startRefresh(viewer, holder, refreshTick);
             }
         }
@@ -179,6 +187,7 @@ public final class MenuSessionRegistry {
             }
 
             this.openMenus.clear();
+            this.hasOpen = false;
             for (final CompletableFuture<Void> closed : this.pendingClose.values()) {
                 closed.complete(null);
             }
@@ -204,6 +213,7 @@ public final class MenuSessionRegistry {
 
         synchronized (this.viewersLock) {
             if (this.openMenus.remove(viewer.getUniqueId(), holder)) {
+                this.hasOpen = !this.openMenus.isEmpty();
                 this.viewerClosed(viewer.getUniqueId());
             }
         }
@@ -216,6 +226,7 @@ public final class MenuSessionRegistry {
 
         synchronized (this.viewersLock) {
             this.openMenus.remove(playerId);
+            this.hasOpen = !this.openMenus.isEmpty();
             if (this.closingViewers.contains(playerId)) {
                 return;
             }
