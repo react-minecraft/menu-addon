@@ -1,4 +1,4 @@
-title: "&8Аналитика {player.name}"
+title: "&8Аналитика {player.name} · стр. {pagination:current} из {pagination:pages}"
 size: 54
 
 listing:
@@ -30,17 +30,18 @@ entry-template:
 
     otherwise: white_stained_glass_pane
 
-  name: " <color:#14b8a6>[⚡] <color:#f0f0f0>Средняя вероятность: {statistic.average-probability:colored}  "
+  name: " <color:#14b8a6>⚡ <color:#f0f0f0>Средняя вероятность: {statistic.average-probability:colored}  "
 
   lore:
 
     header:
       - ' '
-      - ' <color:#f0f0f0>Вер.    &7| <color:#f0f0f0>Чек    &7| <color:#f0f0f0>Прошло времени'
+      - ' <color:#f0f0f0>Вер.    &7| <color:#f0f0f0>Проверка    &7| <color:#f0f0f0>Давно ли'
       - ' &7&m                                 '
 
     footer:
       - ' '
+      - ' <color:#9ca3af>Цвет плитки - это средняя вероятность.  '
 
   update-on-failure-receive: true
 
@@ -49,6 +50,26 @@ entry-template:
   on-right-click: [ ]
 
 items:
+
+  legend:
+
+    material: book
+
+    slots:
+
+      - 4
+
+    name: " <color:#14b8a6>? <color:#f0f0f0>Как читать цвета  "
+
+    lore:
+
+      - ""
+      - " <color:#f0f0f0>Цвет плитки и чисел - шанс нарушения:  "
+      - " <color:#4ade80>● зелёный <color:#9ca3af>- всё спокойно  "
+      - " <color:#facc15>● жёлтый <color:#9ca3af>- стоит присмотреться  "
+      - " <color:#f87171>● красный <color:#9ca3af>- подозрительно  "
+      - ""
+      - " <color:#9ca3af>Новые проверки появляются сами.  "
 
   next:
 
@@ -60,11 +81,16 @@ items:
 
       - 51
 
-    name: " <color:#f0f0f0>Следующая страница <color:#14b8a6>[→]  "
+    name: " <color:#f0f0f0>Дальше <color:#14b8a6>→  "
+
+    lore:
+
+      - " <color:#9ca3af>Страница {pagination:current} из {pagination:pages}  "
+      - " <color:#14b8a6>▶ ЛКМ <color:#f0f0f0>- открыть следующую  "
 
     on-left-click:
 
-      - "[sound] ui.button.click;1.0;1.0"
+      - "[sound] ui.button.click;0.7;1.3"
       - "[switch-to-page] {pagination:next}"
 
   previous:
@@ -77,45 +103,56 @@ items:
 
       - 47
 
-    name: " <color:#14b8a6>[←] <color:#f0f0f0>Предыдущая страница  "
+    name: " <color:#14b8a6>← <color:#f0f0f0>Назад  "
+
+    lore:
+
+      - " <color:#9ca3af>Страница {pagination:current} из {pagination:pages}  "
+      - " <color:#14b8a6>▶ ЛКМ <color:#f0f0f0>- вернуться на страницу назад  "
 
     on-left-click:
 
-      - "[sound] ui.button.click;1.0;1.0"
+      - "[sound] ui.button.click;0.7;0.8"
       - "[switch-to-page] {pagination:previous}"
 
   back:
 
-    material: barrier
+    material: arrow
 
     slots:
 
       - 49
 
-    name: " <color:#14b8a6>[←] <color:#f0f0f0>Вернуться к нарушителям  "
+    name: " <color:#14b8a6>← <color:#f0f0f0>К списку нарушителей  "
+
+    lore:
+
+      - " <color:#9ca3af>Страница {pagination:current} из {pagination:pages}  "
+      - " <color:#14b8a6>▶ ЛКМ <color:#f0f0f0>- вернуться к списку  "
 
     on-left-click:
 
-      - "[sound] ui.button.click;1.0;1.0"
+      - "[sound] ui.button.click;0.7;0.8"
       - "[open-target-selector]"
 
-  filler:
+  close:
 
-    material: cyan_stained_glass_pane
+    material: oak_door
 
-    name: '&r'
-
-    lore: [ ]
-
-    # noinspection YAMLIncompatibleTypes
     slots:
 
-      - 0-8
+      - 53
 
-      - 45-46
-      - 48
-      - 50
-      - 52-53
+    name: " <color:#14b8a6>✕ <color:#f0f0f0>Закрыть  "
+
+    lore:
+
+      - " <color:#14b8a6>▶ ЛКМ <color:#f0f0f0>- закрыть меню  "
+
+    on-left-click:
+
+      - "[sound] block.wooden_door.close;0.5;1.2"
+      - "[close-menu]"
 
 # Не меняйте версию конфигурации.
 config-version: 1

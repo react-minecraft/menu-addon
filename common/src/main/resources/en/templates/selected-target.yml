@@ -1,4 +1,4 @@
-title: "&8{player.name} analysis"
+title: "&8{player.name} analysis · page {pagination:current} of {pagination:pages}"
 size: 54
 
 listing:
@@ -30,17 +30,18 @@ entry-template:
 
     otherwise: white_stained_glass_pane
 
-  name: " <color:#14b8a6>[⚡] <color:#f0f0f0>Average probability: {statistic.average-probability:colored}  "
+  name: " <color:#14b8a6>⚡ <color:#f0f0f0>Average probability: {statistic.average-probability:colored}  "
 
   lore:
 
     header:
       - ' '
-      - ' <color:#f0f0f0>Prob.    &7| <color:#f0f0f0>Check    &7| <color:#f0f0f0>Elapsed'
+      - ' <color:#f0f0f0>Prob.    &7| <color:#f0f0f0>Check    &7| <color:#f0f0f0>How long ago'
       - ' &7&m                                 '
 
     footer:
       - ' '
+      - ' <color:#9ca3af>The pane color is the average probability.  '
 
   update-on-failure-receive: true
 
@@ -49,6 +50,26 @@ entry-template:
   on-right-click: [ ]
 
 items:
+
+  legend:
+
+    material: book
+
+    slots:
+
+      - 4
+
+    name: " <color:#14b8a6>? <color:#f0f0f0>How to read the colors  "
+
+    lore:
+
+      - ""
+      - " <color:#f0f0f0>Pane and number color is the chance of a violation:  "
+      - " <color:#4ade80>● green <color:#9ca3af>- all calm  "
+      - " <color:#facc15>● yellow <color:#9ca3af>- worth a closer look  "
+      - " <color:#f87171>● red <color:#9ca3af>- suspicious  "
+      - ""
+      - " <color:#9ca3af>New checks appear by themselves.  "
 
   next:
 
@@ -60,11 +81,16 @@ items:
 
       - 51
 
-    name: " <color:#f0f0f0>Next page <color:#14b8a6>[→]  "
+    name: " <color:#f0f0f0>Next <color:#14b8a6>→  "
+
+    lore:
+
+      - " <color:#9ca3af>Page {pagination:current} of {pagination:pages}  "
+      - " <color:#14b8a6>▶ Left-click <color:#f0f0f0>- open the next page  "
 
     on-left-click:
 
-      - "[sound] ui.button.click;1.0;1.0"
+      - "[sound] ui.button.click;0.7;1.3"
       - "[switch-to-page] {pagination:next}"
 
   previous:
@@ -77,45 +103,56 @@ items:
 
       - 47
 
-    name: " <color:#14b8a6>[←] <color:#f0f0f0>Previous page  "
+    name: " <color:#14b8a6>← <color:#f0f0f0>Back  "
+
+    lore:
+
+      - " <color:#9ca3af>Page {pagination:current} of {pagination:pages}  "
+      - " <color:#14b8a6>▶ Left-click <color:#f0f0f0>- go back one page  "
 
     on-left-click:
 
-      - "[sound] ui.button.click;1.0;1.0"
+      - "[sound] ui.button.click;0.7;0.8"
       - "[switch-to-page] {pagination:previous}"
 
   back:
 
-    material: barrier
+    material: arrow
 
     slots:
 
       - 49
 
-    name: " <color:#14b8a6>[←] <color:#f0f0f0>Back to flagged players  "
+    name: " <color:#14b8a6>← <color:#f0f0f0>To flagged players  "
+
+    lore:
+
+      - " <color:#9ca3af>Page {pagination:current} of {pagination:pages}  "
+      - " <color:#14b8a6>▶ Left-click <color:#f0f0f0>- back to the list  "
 
     on-left-click:
 
-      - "[sound] ui.button.click;1.0;1.0"
+      - "[sound] ui.button.click;0.7;0.8"
       - "[open-target-selector]"
 
-  filler:
+  close:
 
-    material: cyan_stained_glass_pane
+    material: oak_door
 
-    name: '&r'
-
-    lore: [ ]
-
-    # noinspection YAMLIncompatibleTypes
     slots:
 
-      - 0-8
+      - 53
 
-      - 45-46
-      - 48
-      - 50
-      - 52-53
+    name: " <color:#14b8a6>✕ <color:#f0f0f0>Close  "
+
+    lore:
+
+      - " <color:#14b8a6>▶ Left-click <color:#f0f0f0>- close the menu  "
+
+    on-left-click:
+
+      - "[sound] block.wooden_door.close;0.5;1.2"
+      - "[close-menu]"
 
 # Do not change the configuration version.
 config-version: 1
