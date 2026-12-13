@@ -1,5 +1,5 @@
 # ── React • История игрока ────────────────────────────
-title: "<bold><color:#125D58>{player.name}</color></bold> <dark_gray>· История  <color:#345460>{pagination:current}/{pagination:pages}"
+title: "<dark_gray>{player.name} · История  {pagination:current}/{pagination:pages}"
 size: 54
 
 listing:

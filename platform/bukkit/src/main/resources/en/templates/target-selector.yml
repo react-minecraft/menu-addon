@@ -1,6 +1,6 @@
 # ── React • Staff queue ─────────────────────────
 # Click the book to clear filters. Slots 46 and 48 select a queue.
-title: "<bold><color:#125D58>React</color></bold> <dark_gray>· {filter}  <color:#345460>{pagination:current}/{pagination:pages}"
+title: "<dark_gray>React · {filter}  {pagination:current}/{pagination:pages}"
 size: 54
 
 listing:

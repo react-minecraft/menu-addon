@@ -1,6 +1,6 @@
 # ── React • Очередь модератора ─────────────────────────
 # Легенда сбрасывает фильтр. Слоты 46 и 48 меняют выборку.
-title: "<bold><color:#125D58>React</color></bold> <dark_gray>· {filter}  <color:#345460>{pagination:current}/{pagination:pages}"
+title: "<dark_gray>React · {filter}  {pagination:current}/{pagination:pages}"
 size: 54
 
 listing:

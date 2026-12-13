@@ -1,5 +1,5 @@
 # ── React • Player history ────────────────────────────
-title: "<bold><color:#125D58>{player.name}</color></bold> <dark_gray>· History  <color:#345460>{pagination:current}/{pagination:pages}"
+title: "<dark_gray>{player.name} · History  {pagination:current}/{pagination:pages}"
 size: 54
 
 listing:
