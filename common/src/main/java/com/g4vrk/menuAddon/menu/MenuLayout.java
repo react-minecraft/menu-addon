@@ -93,10 +93,30 @@ public final class MenuLayout {
             final @NotNull TargetSelectorConfiguration config
     ) {
 
+        return targets(registry, includeEmptyHistory, config, TargetFilter.ALL);
+
+    }
+
+    public static @NotNull List<TrackedPlayer> targets(
+            final @NotNull TrackedPlayerRegistry registry,
+            final boolean includeEmptyHistory,
+            final @NotNull TargetSelectorConfiguration config,
+            final @NotNull TargetFilter filter
+    ) {
+
         final List<TrackedPlayer> targets = new ArrayList<>();
+        final long recentCutoff = System.currentTimeMillis() - config.recentMinutes() * 60_000L;
 
         for (final TrackedPlayer target : registry) {
-            if (!includeEmptyHistory && target.history().isEmpty()) {
+            if ((!includeEmptyHistory || filter != TargetFilter.ALL) && target.history().isEmpty()) {
+                continue;
+            }
+
+            if (filter == TargetFilter.SUSPICIOUS
+                    && MenuTextRenderer.averageProbability(target) < config.minimumAverage()) {
+                continue;
+            }
+            if (filter == TargetFilter.RECENT && latestTimestamp(target) < recentCutoff) {
                 continue;
             }
 

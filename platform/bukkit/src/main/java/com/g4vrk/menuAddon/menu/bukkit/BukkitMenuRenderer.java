@@ -50,9 +50,17 @@ public final class BukkitMenuRenderer {
         final int totalPages = MenuLayout.pages(targets.size(), slots.size());
         final int page = MenuLayout.clampPage(holder.page(), totalPages);
         final Map<String, String> menuPlaceholders = renderer.menuPlaceholders(page, totalPages, null);
+        menuPlaceholders.put("filter", config.filterLabel(holder.targetFilter()));
+        menuPlaceholders.put("filter:percent", Math.round(config.minimumAverage() * 10000) / 100.0 + "%");
+        menuPlaceholders.put("filter:minutes", Integer.toString(config.recentMinutes()));
+        menuPlaceholders.put("filter:count", Integer.toString(targets.size()));
 
         holder.reset(page, totalPages);
         this.renderStaticItems(holder, config.items(), menuPlaceholders, null, renderer, actions);
+        if (targets.isEmpty()) {
+            this.renderStaticItems(holder, config.emptyItems(), menuPlaceholders, null, renderer, actions);
+            return;
+        }
 
         final int offset = page * slots.size();
         final int amount = Math.min(slots.size(), targets.size() - offset);

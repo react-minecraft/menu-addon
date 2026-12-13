@@ -89,6 +89,17 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
             final int requestedPage
     ) {
 
+        this.openTargetSelector(viewer, requestedPage, TargetFilter.ALL);
+
+    }
+
+    @Override
+    public void openTargetSelector(
+            final @NotNull Player viewer,
+            final int requestedPage,
+            final @NotNull TargetFilter filter
+    ) {
+
         final State state = this.state;
 
         if (!this.canView(viewer, state)) {
@@ -98,7 +109,8 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
         final List<TrackedPlayer> targets = MenuLayout.targets(
                 this.playerRegistry,
                 state.settings().includeEmptyHistory(),
-                state.targetSelectorConfig()
+                state.targetSelectorConfig(),
+                filter
         );
         final List<Integer> contentSlots = MenuLayout.contentSlots(
                 state.targetSelectorConfig().allowedSlots(),
@@ -107,11 +119,14 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
         final int totalPages = MenuLayout.pages(targets.size(), contentSlots.size());
         final int page = MenuLayout.clampPage(requestedPage, totalPages);
         final Map<String, String> placeholders = state.renderer().menuPlaceholders(page, totalPages, null);
+        placeholders.put("filter", state.targetSelectorConfig().filterLabel(filter));
         final MenuHolder holder = new MenuHolder(
                 MenuType.TARGET_SELECTOR,
                 page,
                 totalPages,
-                null
+                null,
+                null,
+                filter
         );
         final Inventory inventory = Bukkit.createInventory(
                 holder,
@@ -187,7 +202,10 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
     ) {
 
         if (context.menuType() == MenuType.TARGET_SELECTOR) {
-            this.openTargetSelector(context.viewer(), page);
+            final Object holder = InventoryViewCompat.getTopInventory(context.viewer()).getHolder();
+            final TargetFilter filter = holder instanceof MenuHolder menuHolder
+                    ? menuHolder.targetFilter() : TargetFilter.ALL;
+            this.openTargetSelector(context.viewer(), page, filter);
         } else if (context.target() != null) {
             this.openSelectedTarget(context.viewer(), context.target(), page);
         }
@@ -359,7 +377,8 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
             final List<TrackedPlayer> targets = MenuLayout.targets(
                     this.playerRegistry,
                     state.settings().includeEmptyHistory(),
-                    state.targetSelectorConfig()
+                    state.targetSelectorConfig(),
+                    holder.targetFilter()
             );
             this.menuRenderer.renderTargetSelector(
                     holder,
@@ -407,7 +426,7 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
         }
 
         if (holder.type() == MenuType.TARGET_SELECTOR) {
-            this.openTargetSelector(viewer, holder.page());
+            this.openTargetSelector(viewer, holder.page(), holder.targetFilter());
             return;
         }
 

@@ -1,3 +1,13 @@
+# ── React • Menu  /  Staff workspace ──────────────────
+#
+#   /react menu                 all targets
+#   /react menu suspicious      high average score
+#   /react menu recent          recent checks
+#   /react menu reload          reload templates
+#
+# Bukkit filters  →  templates/target-selector.yml  →  listing.filters
+# Player history   →  templates/selected-target.yml
+
 settings:
 
   # Changing the literal or permission requires /react reboot addons.

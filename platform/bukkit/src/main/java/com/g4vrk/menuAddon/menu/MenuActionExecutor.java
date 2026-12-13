@@ -159,7 +159,13 @@ public final class MenuActionExecutor {
                 }
             }
 
-            case "open-target-selector", "back" -> this.navigator.openTargetSelector(context.viewer(), 0);
+            case "open-target-selector" -> this.navigator.openTargetSelector(
+                    context.viewer(),
+                    0,
+                    resolveTargetFilter(action.arguments())
+            );
+
+            case "back" -> this.navigator.openTargetSelector(context.viewer(), 0);
 
             case "switch-to-page" -> {
                 final String resolved = MenuTextRenderer.replacePlaceholders(
@@ -203,6 +209,18 @@ public final class MenuActionExecutor {
 
     }
 
+    private static @NotNull TargetFilter resolveTargetFilter(
+            final @NotNull String value
+    ) {
+
+        return switch (value.trim().toLowerCase(Locale.ROOT)) {
+            case "suspicious" -> TargetFilter.SUSPICIOUS;
+            case "recent" -> TargetFilter.RECENT;
+            default -> TargetFilter.ALL;
+        };
+
+    }
+
     public record Context(
             @NotNull Player viewer,
             @Nullable TrackedPlayer target,
@@ -218,6 +236,12 @@ public final class MenuActionExecutor {
         void openTargetSelector(
                 @NotNull Player viewer,
                 int page
+        );
+
+        void openTargetSelector(
+                @NotNull Player viewer,
+                int page,
+                @NotNull TargetFilter filter
         );
 
         void openSelectedTarget(

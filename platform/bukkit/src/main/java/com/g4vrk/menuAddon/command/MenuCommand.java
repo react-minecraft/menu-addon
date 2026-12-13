@@ -3,6 +3,7 @@ package com.g4vrk.menuAddon.command;
 import com.g4vrk.functionalActions.list.ExecutableActionList;
 import com.g4vrk.functionalActions.parser.ActionParser;
 import com.g4vrk.menuAddon.menu.MenuManager;
+import com.g4vrk.menuAddon.menu.TargetFilter;
 import com.g4vrk.react.api.extension.command.CommandRegistrar;
 import com.g4vrk.schedula.task.TickSchedule;
 import com.g4vrk.schedula.task.scheduler.TaskScheduler;
@@ -86,9 +87,42 @@ public final class MenuCommand {
                         .handler(context -> reload(Objects.requireNonNull(context.sender().unwrap(CommandSender.class))))
         );
 
+        commands.register(
+                ROOT,
+                commands.command(ROOT)
+                        .literal(literal)
+                        .literal("suspicious")
+                        .permission(permission)
+                        .handler(context -> open(
+                                Objects.requireNonNull(context.sender().unwrap(CommandSender.class)),
+                                TargetFilter.SUSPICIOUS
+                        ))
+        );
+
+        commands.register(
+                ROOT,
+                commands.command(ROOT)
+                        .literal(literal)
+                        .literal("recent")
+                        .permission(permission)
+                        .handler(context -> open(
+                                Objects.requireNonNull(context.sender().unwrap(CommandSender.class)),
+                                TargetFilter.RECENT
+                        ))
+        );
+
     }
 
     private void open(final @NotNull CommandSender sender) {
+
+        this.open(sender, TargetFilter.ALL);
+
+    }
+
+    private void open(
+            final @NotNull CommandSender sender,
+            final @NotNull TargetFilter filter
+    ) {
 
         final MessageSet current = this.messages;
 
@@ -102,7 +136,11 @@ public final class MenuCommand {
             return;
         }
 
-        this.scheduler.scheduleEntity(player, () -> this.menus.openTargetSelector(player, 0), TickSchedule.instant());
+        this.scheduler.scheduleEntity(
+                player,
+                () -> this.menus.openTargetSelector(player, 0, filter),
+                TickSchedule.instant()
+        );
 
     }
 

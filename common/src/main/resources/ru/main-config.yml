@@ -1,3 +1,13 @@
+# ── React • Menu  /  Рабочее место модератора ──────────────────
+#
+#   /react menu                 вся очередь
+#   /react menu suspicious      высокая средняя оценка
+#   /react menu recent          недавние проверки
+#   /react menu reload          обновить шаблоны
+#
+# Фильтры Bukkit  →  templates/target-selector.yml  →  listing.filters
+# История игрока   →  templates/selected-target.yml
+
 settings:
 
   # Изменение литерала команды или права требует перезагрузки аддона через /react reboot addons.

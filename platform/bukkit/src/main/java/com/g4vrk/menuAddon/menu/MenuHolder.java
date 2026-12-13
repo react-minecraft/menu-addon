@@ -18,6 +18,7 @@ import java.util.UUID;
 public final class MenuHolder implements InventoryHolder {
 
     private final MenuType type;
+    private final TargetFilter targetFilter;
     private final UUID targetId;
     private final @Nullable CustomMenuView custom;
     private final Map<Integer, ClickHandler> clickHandlers = new HashMap<>();
@@ -35,7 +36,7 @@ public final class MenuHolder implements InventoryHolder {
             final @Nullable UUID targetId
     ) {
 
-        this(type, page, totalPages, targetId, null);
+        this(type, page, totalPages, targetId, null, TargetFilter.ALL);
 
     }
 
@@ -47,11 +48,31 @@ public final class MenuHolder implements InventoryHolder {
             final @Nullable CustomMenuView custom
     ) {
 
+        this(type, page, totalPages, targetId, custom, TargetFilter.ALL);
+
+    }
+
+    public MenuHolder(
+            final @NotNull MenuType type,
+            final int page,
+            final int totalPages,
+            final @Nullable UUID targetId,
+            final @Nullable CustomMenuView custom,
+            final @NotNull TargetFilter targetFilter
+    ) {
+
         this.type = type;
+        this.targetFilter = targetFilter;
         this.page = page;
         this.totalPages = totalPages;
         this.targetId = targetId;
         this.custom = custom;
+
+    }
+
+    public @NotNull TargetFilter targetFilter() {
+
+        return this.targetFilter;
 
     }
 

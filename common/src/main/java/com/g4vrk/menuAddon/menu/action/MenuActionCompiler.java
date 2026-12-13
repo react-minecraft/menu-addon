@@ -70,6 +70,11 @@ public final class MenuActionCompiler<N> {
             compileEntry(compiled, item.rightClickActions());
         }
 
+        for (final ItemConfiguration item : targetSelectorConfig.emptyItems().values()) {
+            compileEntry(compiled, item.leftClickActions());
+            compileEntry(compiled, item.rightClickActions());
+        }
+
         compileEntry(compiled, selectedTargetConfig.entryItem().leftClickActions());
         compileEntry(compiled, selectedTargetConfig.entryItem().rightClickActions());
 

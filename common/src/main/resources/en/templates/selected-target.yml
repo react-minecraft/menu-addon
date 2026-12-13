@@ -1,4 +1,5 @@
-title: "&8{player.name} analysis · page {pagination:current} of {pagination:pages}"
+# ── React • Player history ────────────────────────────
+title: "<bold><color:#125D58>{player.name}</color></bold> <dark_gray>· History  <color:#345460>{pagination:current}/{pagination:pages}"
 size: 54
 
 listing:
@@ -59,17 +60,15 @@ items:
 
       - 4
 
-    name: " <color:#14b8a6>? <color:#f0f0f0>How to read the colors  "
+    name: " <color:#2dd4bf>◆ <color:#f0fdfa>HISTORY KEY  "
 
     lore:
 
       - ""
-      - " <color:#f0f0f0>Pane and number color is the chance of a violation:  "
-      - " <color:#4ade80>● green <color:#9ca3af>- all calm  "
-      - " <color:#facc15>● yellow <color:#9ca3af>- worth a closer look  "
-      - " <color:#f87171>● red <color:#9ca3af>- suspicious  "
+      - " <color:#f0fdfa>Color shows estimated probability, not a verdict.  "
+      - " <color:#4ade80>● green <color:#9ca3af>low  <color:#facc15>● yellow <color:#9ca3af>review  <color:#f87171>● red <color:#9ca3af>high  "
       - ""
-      - " <color:#9ca3af>New checks appear by themselves.  "
+      - " <color:#9ca3af>Checks are grouped by time; new history refreshes automatically.  "
 
   next:
 

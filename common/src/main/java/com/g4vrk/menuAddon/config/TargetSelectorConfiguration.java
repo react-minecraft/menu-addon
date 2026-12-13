@@ -1,5 +1,6 @@
 package com.g4vrk.menuAddon.config;
 
+import com.g4vrk.menuAddon.menu.TargetFilter;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.ConfigurationNode;
 
@@ -8,7 +9,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * Compiled layout and staff queue thresholds for the selector.
+ */
 public final class TargetSelectorConfiguration {
+
+    private final double minimumAverage;
+    private final int recentMinutes;
+    private final Map<TargetFilter, String> filterLabels;
 
     private final String title;
     private final int size;
@@ -17,11 +25,23 @@ public final class TargetSelectorConfiguration {
     private final List<Integer> allowedSlots;
     private final TargetItem targetItem;
     private final Map<String, ItemConfiguration> items;
+    private final Map<String, ItemConfiguration> emptyItems;
 
     public TargetSelectorConfiguration(
             final @NotNull ConfigurationNode node
     ) {
 
+        final ConfigurationNode filters = node.node("listing", "filters");
+        this.minimumAverage = filters.node("minimum-average").getDouble(0.50D);
+        this.recentMinutes = filters.node("recent-minutes").getInt(15);
+        if (!(this.minimumAverage >= 0 && this.minimumAverage <= 1) || this.recentMinutes <= 0 || this.recentMinutes > 10080) {
+            throw new IllegalArgumentException("Expected listing.filters.minimum-average in 0..1 and recent-minutes in 1..10080");
+        }
+        this.filterLabels = Map.of(
+                TargetFilter.ALL, filters.node("labels", "all").getString("All"),
+                TargetFilter.SUSPICIOUS, filters.node("labels", "suspicious").getString("Suspicious"),
+                TargetFilter.RECENT, filters.node("labels", "recent").getString("Recent")
+        );
         this.title = node.node("title").getString("&8Нарушители");
         this.size = ConfigurationUtil.inventorySize(node.node("size"));
         this.sortBy = SortBy.read(node.node("listing", "sort", "by").getString("latest-failure"));
@@ -32,6 +52,27 @@ public final class TargetSelectorConfiguration {
         );
         this.targetItem = TargetItem.read(node.node("target-template"));
         this.items = readItems(node.node("items"), this.size);
+        this.emptyItems = readItems(node.node("empty-items"), this.size);
+
+    }
+
+    public @NotNull String filterLabel(
+            final @NotNull TargetFilter filter
+    ) {
+
+        return this.filterLabels.get(filter);
+
+    }
+
+    public double minimumAverage() {
+
+        return this.minimumAverage;
+
+    }
+
+    public int recentMinutes() {
+
+        return this.recentMinutes;
 
     }
 
@@ -68,6 +109,12 @@ public final class TargetSelectorConfiguration {
     public @NotNull TargetItem targetItem() {
 
         return this.targetItem;
+
+    }
+
+    public @NotNull Map<String, ItemConfiguration> emptyItems() {
+
+        return this.emptyItems;
 
     }
 

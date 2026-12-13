@@ -26,7 +26,7 @@ dependencies {
 
 tasks.processResources {
     from(project(":common").file("src/main/resources")) {
-        exclude("react-addon.yml")
+        exclude("react-addon.yml", "*/templates/target-selector.yml")
     }
 }
 
