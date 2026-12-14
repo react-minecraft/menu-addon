@@ -10,6 +10,8 @@ import com.g4vrk.menuAddon.config.TargetSelectorConfiguration;
 import com.g4vrk.menuAddon.listener.HistoryEntryAddedListener;
 import com.g4vrk.menuAddon.listener.MenuListener;
 import com.g4vrk.menuAddon.menu.MenuManager;
+import com.g4vrk.menuAddon.replay.ReplayController;
+import com.g4vrk.menuAddon.replay.config.ReplayConfig;
 import com.g4vrk.menuAddon.menu.custom.CustomMenuService;
 import com.g4vrk.react.api.addon.JavaAddon;
 import com.g4vrk.react.api.config.ConfigFile;
@@ -41,6 +43,7 @@ public final class ReactMenuAddon extends JavaAddon {
 
     private MenuManager menuManager;
     private MenuCommand command;
+    private ReplayController replay;
     private String registeredLiteral;
     private String registeredPermission;
 
@@ -79,6 +82,9 @@ public final class ReactMenuAddon extends JavaAddon {
         this.command = new MenuCommand(parser, this.menuManager, environment.scheduler().<Player>mapEntity(environment.platform()::adaptPlayer), this::reloadAsync, configuration.main());
         this.command.register(environment.commands(), configuration.settings().argumentLiteral(), configuration.settings().permission());
 
+        this.replay = new ReplayController(environment, this.menuManager, this.registeredLiteral, configuration.replay());
+        this.menuManager.onReplay(this.replay::open);
+        this.replay.start();
         logger().info("Menu is available as /react {}", configuration.settings().argumentLiteral());
 
     }
@@ -112,6 +118,9 @@ public final class ReactMenuAddon extends JavaAddon {
             reload.cancel(false);
         }
 
+        if (this.replay != null) {
+            this.replay.close();
+        }
         if (this.menuManager != null) {
             this.menuManager.closeImmediately();
         }
@@ -153,6 +162,7 @@ public final class ReactMenuAddon extends JavaAddon {
             throw new IllegalStateException("Changing the command literal or permission requires an addon restart");
         }
         MenuManager.validate(configuration.targetSelector(), configuration.selectedTarget());
+        this.replay.reload(configuration.replay());
         this.command.reload(configuration.main());
         this.menuManager.reload(
                 configuration.settings(),
@@ -166,11 +176,25 @@ public final class ReactMenuAddon extends JavaAddon {
 
         final CommentedConfigurationNode main = read(MAIN_CONFIG, false);
         final TargetSelectorConfiguration targetSelector = new TargetSelectorConfiguration(read(TARGET_SELECTOR, true));
+        final ConfigurationNode replay = read("replay.yml", false);
+        final ReplayConfig replayConfig = ReplayConfig.read(replay);
+        final ConfigurationNode card = read(SELECTED_TARGET, true);
+        final ConfigurationNode button = replay.node("button");
+        if (replayConfig.enabled() && button.node("enabled").getBoolean(true)
+                && card.node("items", "replay").virtual()) {
+            final int slot = button.node("slots", 0).getInt(-1);
+            final SelectedTargetConfiguration template = new SelectedTargetConfiguration(card);
+            if (slot >= 0 && slot < template.size() && !template.allowedSlots().contains(slot)
+                    && template.items().values().stream().noneMatch(item -> item.slots().contains(slot))) {
+                card.node("items", "replay").from(button);
+            }
+        }
         return new LoadedModuleSet(
                 main,
                 new AddonConfig(main.node("settings")),
                 targetSelector,
-                new SelectedTargetConfiguration(read(SELECTED_TARGET, true))
+                new SelectedTargetConfiguration(card),
+                replayConfig
         );
 
     }
@@ -195,7 +219,8 @@ public final class ReactMenuAddon extends JavaAddon {
             @NotNull CommentedConfigurationNode main,
             @NotNull AddonConfig settings,
             @NotNull TargetSelectorConfiguration targetSelector,
-            @NotNull SelectedTargetConfiguration selectedTarget
+            @NotNull SelectedTargetConfiguration selectedTarget,
+            @NotNull ReplayConfig replay
     ) {
     }
 

@@ -6,6 +6,7 @@ import com.g4vrk.menuAddon.config.SelectedTargetConfiguration;
 import com.g4vrk.menuAddon.config.TargetSelectorConfiguration;
 import com.g4vrk.menuAddon.menu.action.MenuActionTable;
 import com.g4vrk.menuAddon.menu.bukkit.BukkitMenuRenderer;
+import com.g4vrk.menuAddon.replay.ReplayOpener;
 import com.g4vrk.menuAddon.text.MenuTextRenderer;
 import com.g4vrk.menuAddon.util.InventoryViewCompat;
 import com.g4vrk.react.api.player.HistoryEntry;
@@ -40,6 +41,28 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
     private final BukkitMenuRenderer menuRenderer;
 
     private volatile State state;
+    private ReplayOpener replay;
+
+    public void onReplay(
+            final @NotNull ReplayOpener handler
+    ) {
+
+        this.replay = handler;
+
+    }
+
+    @Override
+    public void openReplay(
+            final @NotNull Player viewer,
+            final @NotNull TrackedPlayer target,
+            final boolean flagged
+    ) {
+
+        if (this.replay != null && canView(viewer)) {
+            this.replay.open(viewer, target, flagged);
+        }
+
+    }
 
     public MenuManager(
             final @NotNull TrackedPlayerRegistry playerRegistry,

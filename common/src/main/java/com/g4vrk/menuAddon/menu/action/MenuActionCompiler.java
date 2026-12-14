@@ -30,6 +30,7 @@ public final class MenuActionCompiler<N> {
             "set-game-mode",
             "tp-to-target",
             "teleport-to-target",
+            "replay",
             "select-clicked",
             "open-selected-target",
             "open-target-selector",

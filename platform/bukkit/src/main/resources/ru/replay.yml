@@ -1,0 +1,42 @@
+# ── React  /  Повтор боя для модераторов ───────────────────────────
+# /react menu replay <ник>    /react menu playback stop
+# Серверная реконструкция. Мир, скин и экипировка в запись не входят.
+enabled: true
+permission: react.menu.replay
+
+# Буфер в памяти. После изменения лимитов перезапустите аддон.
+seconds: 15                 # 1–60
+max-players: 128            # 1–512
+
+# Управление доступно кликом в чате или через хотбар.
+first-person: true
+speed: 0.5                  # 0.25 / 0.5 / 1.0
+timeout-seconds: 120        # 15–600
+
+button:
+  enabled: true
+  slots: [45]
+  material: ender_eye
+  name: " <color:#5EEAD4>▶ <white>Повтор боя  "
+  lore:
+    - ""
+    - " <white>{player.name} <dark_gray>· <gray>Последний бой  "
+    - " <gray>Повороты, попадания и смена цели  "
+    - " <gray>Вид от лица и со стороны  "
+    - ""
+    - " <color:#5EEAD4>ЛКМ <white>Открыть повтор  "
+    - " <color:#FFB56B>ПКМ <white>Момент срабатывания  "
+  on-left-click: ["[replay]"]
+  on-right-click: ["[replay] flagged"]
+
+messages:
+  no-flag: "За последние пять минут нет сохранённого боя со срабатыванием."
+  help: "1/3 ±1 с · 2 Пауза · 4 Скорость · 5 Камера · 6/7 Удар · 8 Сначала · Shift Выход"
+  missing: "Нет недавнего боя. Запись начинается с первого удара по игроку."
+  denied: "Повтор недоступен."
+  stopped: "Повтор закрыт"
+  hits: "Удары"
+  camera: "От лица"
+  overview: "Обзор"
+
+config-version: 1

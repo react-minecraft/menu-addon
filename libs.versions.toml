@@ -14,7 +14,7 @@ react = "df00c45"
 actions = "2.2.2"
 schedula = "2.0.1"
 
-packetevents = "2.13.0"
+packetevents = "2.14.0"
 configurate = "4.2.0"
 cloud-paper = "2.0.0"
 adventure-api = "4.10.0"

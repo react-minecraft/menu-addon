@@ -149,6 +149,14 @@ public final class MenuActionExecutor {
                 }
             }
 
+            case "replay" -> {
+                if (context.target() != null) {
+                    this.navigator.openReplay(
+                            context.viewer(), context.target(), "flagged".equalsIgnoreCase(action.arguments().trim())
+                    );
+                }
+            }
+
             case "select-clicked", "open-selected-target" -> {
                 if (context.target() != null) {
                     this.navigator.openSelectedTarget(
@@ -232,6 +240,14 @@ public final class MenuActionExecutor {
     }
 
     public interface Navigator {
+
+        default void openReplay(
+                final @NotNull Player viewer,
+                final @NotNull TrackedPlayer target,
+                final boolean flagged
+        ) {
+
+        }
 
         void openTargetSelector(
                 @NotNull Player viewer,
