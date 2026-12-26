@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -105,6 +106,8 @@ public final class MenuLayout {
     ) {
 
         final List<TrackedPlayer> targets = new ArrayList<>();
+        final TargetSelectorConfiguration.SortBy sort = config.sortBy();
+        final Map<TrackedPlayer, Number> keys = sort == TargetSelectorConfiguration.SortBy.NAME ? Map.of() : new IdentityHashMap<>();
         final long recentCutoff = System.currentTimeMillis() - config.recentMinutes() * 60_000L;
 
         for (final TrackedPlayer target : registry) {
@@ -112,20 +115,31 @@ public final class MenuLayout {
                 continue;
             }
 
-            if (filter == TargetFilter.SUSPICIOUS
-                    && MenuTextRenderer.averageProbability(target) < config.minimumAverage()) {
-                continue;
+            if (filter == TargetFilter.SUSPICIOUS || sort == TargetSelectorConfiguration.SortBy.AVERAGE_PROBABILITY) {
+                final double average = MenuTextRenderer.averageProbability(target);
+                if (filter == TargetFilter.SUSPICIOUS && average < config.minimumAverage()) {
+                    continue;
+                }
+                if (sort == TargetSelectorConfiguration.SortBy.AVERAGE_PROBABILITY) {
+                    keys.put(target, average);
+                }
             }
-            if (filter == TargetFilter.RECENT && latestTimestamp(target) < recentCutoff) {
-                continue;
+            if (filter == TargetFilter.RECENT || sort == TargetSelectorConfiguration.SortBy.LATEST_FAILURE) {
+                final long timestamp = latestTimestamp(target);
+                if (filter == TargetFilter.RECENT && timestamp < recentCutoff) {
+                    continue;
+                }
+                if (sort == TargetSelectorConfiguration.SortBy.LATEST_FAILURE) {
+                    keys.put(target, timestamp);
+                }
             }
 
             targets.add(target);
         }
 
-        Comparator<TrackedPlayer> comparator = switch (config.sortBy()) {
-            case LATEST_FAILURE -> Comparator.comparingLong(MenuLayout::latestTimestamp);
-            case AVERAGE_PROBABILITY -> Comparator.comparingDouble(MenuTextRenderer::averageProbability);
+        Comparator<TrackedPlayer> comparator = switch (sort) {
+            case LATEST_FAILURE -> Comparator.comparingLong(target -> keys.get(target).longValue());
+            case AVERAGE_PROBABILITY -> Comparator.comparingDouble(target -> keys.get(target).doubleValue());
             case NAME -> Comparator.comparing(TrackedPlayer::name, String.CASE_INSENSITIVE_ORDER);
         };
 

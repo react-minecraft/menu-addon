@@ -11,18 +11,24 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * Blocks inventory transfers immediately and runs menu actions on the viewer's next tick.
+ */
 public final class MenuListener implements Listener {
 
     private final TaskScheduler<Player> scheduler;
     private final MenuManager menus;
 
-    public MenuListener(final @NotNull TaskScheduler<Player> scheduler, final @NotNull MenuManager menus) {
+    public MenuListener(
+            final @NotNull TaskScheduler<Player> scheduler,
+            final @NotNull MenuManager menus
+    ) {
 
         this.scheduler = scheduler;
         this.menus = menus;
@@ -34,8 +40,7 @@ public final class MenuListener implements Listener {
             final @NotNull InventoryClickEvent event
     ) {
 
-        final Inventory topInventory =
-                InventoryViewCompat.getTopInventory(event.getView());
+        final Inventory topInventory = InventoryViewCompat.getTopInventory(event.getView());
 
         if (!(topInventory.getHolder() instanceof MenuHolder holder)) {
             return;
@@ -49,18 +54,27 @@ public final class MenuListener implements Listener {
 
         final int rawSlot = event.getRawSlot();
 
-        if (rawSlot >= 0 && rawSlot < topInventory.getSize()) {
-            final MenuHolder.ClickHandler handler = holder.clickHandler(rawSlot);
-            if (handler == null) {
-                return;
-            }
-            final ClickType click = event.getClick();
-            this.scheduler.scheduleEntity(player, () -> {
-                if (InventoryViewCompat.getTopInventory(player).getHolder() == holder) {
-                    handler.handle(player, click);
-                }
-            }, TickSchedule.instant());
+        if (rawSlot < 0 || rawSlot >= topInventory.getSize()) {
+            return;
         }
+
+        final ClickType click = event.getClick();
+        if (click != ClickType.LEFT && click != ClickType.RIGHT
+                && click != ClickType.SHIFT_LEFT && click != ClickType.SHIFT_RIGHT) {
+            return;
+        }
+
+        final MenuHolder.ClickHandler handler = holder.clickHandler(rawSlot);
+        if (handler == null) {
+            return;
+        }
+
+        this.scheduler.scheduleEntity(player, () -> {
+            if (player.isOnline() && InventoryViewCompat.getTopInventory(player).getHolder() == holder
+                    && (holder.custom() == null || holder.clickHandler(rawSlot) == handler)) {
+                handler.handle(player, click);
+            }
+        }, TickSchedule.instant());
 
     }
 
@@ -69,8 +83,7 @@ public final class MenuListener implements Listener {
             final @NotNull InventoryDragEvent event
     ) {
 
-        final Inventory topInventory =
-                InventoryViewCompat.getTopInventory(event.getView());
+        final Inventory topInventory = InventoryViewCompat.getTopInventory(event.getView());
 
         if (!(topInventory.getHolder() instanceof MenuHolder)) {
             return;
@@ -104,4 +117,5 @@ public final class MenuListener implements Listener {
         this.menus.viewerClosed(event.getPlayer().getUniqueId());
 
     }
+
 }

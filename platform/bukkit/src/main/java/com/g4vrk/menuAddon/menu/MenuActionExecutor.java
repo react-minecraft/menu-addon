@@ -85,6 +85,12 @@ public final class MenuActionExecutor {
             final @NotNull Context context
     ) {
 
+        final TrackedPlayer target = context.target();
+        if (context.menuType() == MenuType.TARGET_SELECTOR && target != null
+                && this.playerRegistry.get(target.uniqueId()) != target) {
+            return;
+        }
+
         for (final CompiledMenuAction<Player> compiled : actions) {
             final ParsedMenuAction local = compiled.local();
             if (local != null) {
@@ -140,11 +146,13 @@ public final class MenuActionExecutor {
                             return;
                         }
                         final Location location = nativeTarget.getLocation();
-                        this.scheduler.scheduleEntity(
-                                context.viewer(),
-                                () -> context.viewer().teleportAsync(location),
-                                TickSchedule.instant()
-                        );
+                        final Player viewer = context.viewer();
+                        this.scheduler.scheduleEntity(viewer, () -> {
+                            if (viewer.isOnline() && this.navigator.canView(viewer)
+                                    && this.playerRegistry.get(target.uniqueId()) == target) {
+                                viewer.teleportAsync(location);
+                            }
+                        }, TickSchedule.instant());
                     }, TickSchedule.instant());
                 }
             }
@@ -240,6 +248,8 @@ public final class MenuActionExecutor {
     }
 
     public interface Navigator {
+
+        boolean canView(final @NotNull Player viewer);
 
         default void openReplay(
                 final @NotNull Player viewer,

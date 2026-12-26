@@ -118,11 +118,14 @@ public final class ReactMenuAddon extends JavaAddon {
             reload.cancel(false);
         }
 
-        if (this.replay != null) {
-            this.replay.close();
-        }
-        if (this.menuManager != null) {
-            this.menuManager.closeImmediately();
+        try {
+            if (this.replay != null) {
+                this.replay.close();
+            }
+        } finally {
+            if (this.menuManager != null) {
+                this.menuManager.closeImmediately();
+            }
         }
 
     }

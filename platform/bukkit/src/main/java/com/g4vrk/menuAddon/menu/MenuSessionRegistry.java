@@ -17,6 +17,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
+import java.util.logging.Level;
 
 /**
  * Tracks open Bukkit menu holders and coordinates async and synchronous shutdown closing.
@@ -48,12 +50,23 @@ public final class MenuSessionRegistry {
 
     public @NotNull List<Player> openViewers() {
 
+        return this.openViewers(holder -> true);
+
+    }
+
+    @NotNull List<Player> openViewers(final @NotNull Predicate<MenuHolder> filter) {
+
         final List<UUID> viewerIds;
         synchronized (this.viewersLock) {
             if (this.openMenus.isEmpty()) {
                 return List.of();
             }
-            viewerIds = new ArrayList<>(this.openMenus.keySet());
+            viewerIds = new ArrayList<>(this.openMenus.size());
+            for (final Map.Entry<UUID, MenuHolder> entry : this.openMenus.entrySet()) {
+                if (filter.test(entry.getValue())) {
+                    viewerIds.add(entry.getKey());
+                }
+            }
         }
 
         final List<Player> viewers = new ArrayList<>(viewerIds.size());
@@ -75,12 +88,15 @@ public final class MenuSessionRegistry {
     ) {
 
         synchronized (this.viewersLock) {
-            if (this.stopping) {
+            if (this.stopping || !viewer.isOnline()) {
                 return;
             }
             viewer.openInventory(inventory);
-            if (InventoryViewCompat.getTopInventory(viewer) == inventory) {
-                this.openMenus.put(viewer.getUniqueId(), holder);
+            if (InventoryViewCompat.getTopInventory(viewer).getHolder() == holder) {
+                final MenuHolder previous = this.openMenus.put(viewer.getUniqueId(), holder);
+                if (previous != null) {
+                    previous.stopRefresh();
+                }
                 this.hasOpen = true;
                 this.startRefresh(viewer, holder, refreshTick);
             }
@@ -103,6 +119,7 @@ public final class MenuSessionRegistry {
                     expected.stopRefresh();
                     expected.getInventory().clear();
                     this.openMenus.remove(playerId, expected);
+                    this.hasOpen = !this.openMenus.isEmpty();
                     this.completePending(playerId);
                     continue;
                 }
@@ -154,8 +171,10 @@ public final class MenuSessionRegistry {
             result.whenComplete((ignored, failure) -> {
                 if (failure != null) {
                     synchronized (this.viewersLock) {
-                        this.pendingClose.clear();
-                        this.stopping = false;
+                        if (this.closeGeneration == generation) {
+                            this.pendingClose.clear();
+                            this.stopping = false;
+                        }
                     }
                 }
             });
@@ -176,19 +195,19 @@ public final class MenuSessionRegistry {
                 holder.getInventory().clear();
 
                 final Player player = Bukkit.getPlayer(entry.getKey());
-                if (player != null && player.isOnline()) {
-                    try {
-                        if (InventoryViewCompat.getTopInventory(player).getHolder() == holder) {
-                            player.closeInventory();
-                        }
-                    } catch (final RuntimeException ignored) {
+                try {
+                    if (player != null && InventoryViewCompat.owns(player) && player.isOnline()
+                            && InventoryViewCompat.getTopInventory(player).getHolder() == holder) {
+                        player.closeInventory();
                     }
+                } catch (final RuntimeException failure) {
+                    Bukkit.getLogger().log(Level.WARNING, "Could not close menu for " + entry.getKey(), failure);
                 }
             }
 
             this.openMenus.clear();
             this.hasOpen = false;
-            for (final CompletableFuture<Void> closed : this.pendingClose.values()) {
+            for (final CompletableFuture<Void> closed : new ArrayList<>(this.pendingClose.values())) {
                 closed.complete(null);
             }
             this.pendingClose.clear();
@@ -225,7 +244,10 @@ public final class MenuSessionRegistry {
     ) {
 
         synchronized (this.viewersLock) {
-            this.openMenus.remove(playerId);
+            final MenuHolder removed = this.openMenus.remove(playerId);
+            if (removed != null) {
+                removed.stopRefresh();
+            }
             this.hasOpen = !this.openMenus.isEmpty();
             if (this.closingViewers.contains(playerId)) {
                 return;
@@ -253,8 +275,9 @@ public final class MenuSessionRegistry {
     ) {
 
         holder.refreshTask(this.scheduler.scheduleEntity(viewer, task -> {
-            if (InventoryViewCompat.getTopInventory(viewer).getHolder() != holder) {
+            if (!viewer.isOnline() || InventoryViewCompat.getTopInventory(viewer).getHolder() != holder) {
                 task.cancel();
+                this.menuClosed(viewer, holder);
                 return;
             }
             if (!refreshTick.test(viewer, holder)) {

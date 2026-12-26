@@ -100,7 +100,8 @@ public final class CustomMenuService implements MenuAPI {
             try {
                 this.scheduler.scheduleEntity(viewer, () -> {
                     final MenuHolder holder = customHolder(viewer);
-                    if (holder != null && holder.custom().menuId().equals(menuId)) {
+                    final CustomMenuView view = holder == null ? null : holder.custom();
+                    if (view != null && view.menuId().equals(menuId) && !this.current(view)) {
                         viewer.closeInventory();
                     }
                 }, TickSchedule.instant());
@@ -185,7 +186,7 @@ public final class CustomMenuService implements MenuAPI {
             final @NotNull CustomMenuView view
     ) {
 
-        if (!player.isOnline()) {
+        if (!player.isOnline() || !this.current(view)) {
             return;
         }
 
@@ -199,33 +200,38 @@ public final class CustomMenuService implements MenuAPI {
 
         holder.attach(inventory);
         this.draw(holder, view, values);
-        this.menus.openCustom(player, holder, inventory, this::tick);
-
-    }
-
-    private boolean tick(
-            final @NotNull Player viewer,
-            final @NotNull MenuHolder holder
-    ) {
-
-        if (holder.custom() == null) {
-            return false;
+        if (!this.current(view)) {
+            return;
+        }
+        this.menus.openCustom(player, holder, inventory, this::redraw);
+        if (!this.current(view) && InventoryViewCompat.getTopInventory(player).getHolder() == holder) {
+            player.closeInventory();
         }
 
-        this.redraw(viewer, holder);
-        return true;
+    }
+
+    private boolean current(final @NotNull CustomMenuView view) {
+
+        return this.templates.get(view.menuId()) == view.template();
 
     }
 
-    private void redraw(
+    private boolean redraw(
             final @NotNull Player viewer,
             final @NotNull MenuHolder holder
     ) {
 
         final CustomMenuView view = holder.custom();
-        if (view != null) {
-            this.draw(holder, view, this.values(viewer, view));
+        if (view == null) {
+            return false;
         }
+        if (!this.current(view)) {
+            viewer.closeInventory();
+            return false;
+        }
+
+        this.draw(holder, view, this.values(viewer, view));
+        return true;
 
     }
 
@@ -320,7 +326,7 @@ public final class CustomMenuService implements MenuAPI {
         }
 
         final MenuClickHandler handler = this.handlers.getOrDefault(view.menuId(), Map.of()).get(buttonId);
-        if (handler == null) {
+        if (handler == null || !this.current(view)) {
             return;
         }
 

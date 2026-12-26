@@ -15,6 +15,7 @@ import com.github.retrooper.packetevents.protocol.player.User;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -32,6 +33,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Owns the recorder and the replay sessions running on individual viewer schedulers.
+ */
 public final class ReplayController implements Listener, AutoCloseable {
 
     private static final String[] CONTROLS = {
@@ -80,7 +84,7 @@ public final class ReplayController implements Listener, AutoCloseable {
                 .permission(this.menus.viewPermission())
                 .required("player", StringParser.stringParser())
                 .handler(context -> {
-                    if (context.sender().unwrap(org.bukkit.command.CommandSender.class) instanceof Player viewer) {
+                    if (context.sender().unwrap(CommandSender.class) instanceof Player viewer) {
                         final String name = context.get("player");
                         this.scheduler.scheduleEntity(viewer, () -> open(
                                 viewer, name, null, "flagged".equals(source)
@@ -91,7 +95,7 @@ public final class ReplayController implements Listener, AutoCloseable {
         for (final String action : CONTROLS) {
             commands.register("react", commands.command("react").literal(this.literal).literal("playback")
                     .literal(action).permission(this.menus.viewPermission()).handler(context -> {
-                        if (context.sender().unwrap(org.bukkit.command.CommandSender.class) instanceof Player viewer) {
+                        if (context.sender().unwrap(CommandSender.class) instanceof Player viewer) {
                             this.scheduler.scheduleEntity(viewer, () -> control(viewer, action), TickSchedule.instant());
                         }
                     }));
@@ -170,6 +174,11 @@ public final class ReplayController implements Listener, AutoCloseable {
         final UUID key = viewer.getUniqueId();
         this.viewers.put(key, session);
         try {
+            if (!allowed(viewer) || !viewer.isOnline()) {
+                this.viewers.remove(key, session);
+                session.close();
+                return;
+            }
             session.attach(this.scheduler.scheduleEntity(viewer, task -> {
                 try {
                     if (allowed(viewer) && session.tick()) {
@@ -287,7 +296,11 @@ public final class ReplayController implements Listener, AutoCloseable {
 
         this.viewers.forEach((id, session) -> {
             if (this.viewers.remove(id, session)) {
-                session.close();
+                try {
+                    session.close();
+                } catch (final RuntimeException failure) {
+                    this.environment.logger().warn("Could not close combat replay for {}", id, failure);
+                }
             }
         });
 
@@ -297,9 +310,12 @@ public final class ReplayController implements Listener, AutoCloseable {
     public void close() {
 
         this.closed = true;
-        this.recorder.close();
-        this.archive.clear();
-        closeAll();
+        try {
+            this.recorder.close();
+        } finally {
+            this.archive.clear();
+            closeAll();
+        }
 
     }
 

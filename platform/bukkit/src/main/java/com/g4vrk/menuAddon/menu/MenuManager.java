@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiPredicate;
@@ -92,6 +93,7 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
 
     }
 
+    @Override
     public boolean canView(
             final @NotNull Player player
     ) {
@@ -245,10 +247,28 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
             final @NotNull TrackedPlayer changedTarget
     ) {
 
-        for (final Player viewer : this.sessions.openViewers()) {
+        this.refresh(Set.of(changedTarget.uniqueId()));
+
+    }
+
+    public void refresh(final @NotNull Set<UUID> changed) {
+
+        final State state = this.state;
+        final boolean selector = state.targetSelectorConfig().targetItem().updateOnFailure();
+        final boolean history = state.selectedTargetConfig().entryItem().updateOnFailure();
+        if (!selector && !history) {
+            return;
+        }
+
+        final List<Player> viewers = this.sessions.openViewers(holder -> switch (holder.type()) {
+            case TARGET_SELECTOR -> selector;
+            case SELECTED_TARGET -> history && holder.targetId() != null && changed.contains(holder.targetId());
+            case CUSTOM -> false;
+        });
+        for (final Player viewer : viewers) {
             this.scheduler.scheduleEntity(
                     viewer,
-                    () -> this.refreshViewer(viewer, changedTarget),
+                    () -> this.refreshViewer(viewer, changed),
                     TickSchedule.instant()
             );
         }
@@ -378,13 +398,18 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
 
     private void refreshViewer(
             final @NotNull Player viewer,
-            final @NotNull TrackedPlayer changedTarget
+            final @NotNull Set<UUID> changed
     ) {
 
         final State state = this.state;
 
         if (!(InventoryViewCompat.getTopInventory(viewer).getHolder() instanceof MenuHolder holder)
                 || holder.type() == MenuType.CUSTOM) {
+            return;
+        }
+
+        if (!this.canView(viewer, state)) {
+            viewer.closeInventory();
             return;
         }
 
@@ -413,9 +438,13 @@ public final class MenuManager implements MenuActionExecutor.Navigator {
             return;
         }
 
-        if (holder.type() == MenuType.SELECTED_TARGET
-                && changedTarget.uniqueId().equals(holder.targetId())
+        final UUID targetId = holder.targetId();
+        if (holder.type() == MenuType.SELECTED_TARGET && targetId != null && changed.contains(targetId)
                 && state.selectedTargetConfig().entryItem().updateOnFailure()) {
+            final TrackedPlayer changedTarget = this.playerRegistry.get(targetId);
+            if (changedTarget == null) {
+                return;
+            }
             final List<List<HistoryEntry>> groups = MenuLayout.historyGroups(
                     changedTarget,
                     state.selectedTargetConfig().entryItem().failuresPerEntry()
